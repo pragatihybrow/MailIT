@@ -289,3 +289,11 @@ scheduler_events = {
         ]
     }
 }
+
+permission_query_conditions = {
+    "Purchase Order": "mailit.config.po_permissions.get_permission_query_conditions",
+}
+
+has_permission = {
+    "Purchase Order": "mailit.config.po_permissions.has_permission",
+}
