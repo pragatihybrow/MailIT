@@ -249,37 +249,57 @@ app_license = "mit"
 
 
 
+_RP = "mailit.config.po_permissions"
+_DOCTYPES = [
+    "Item", "Customer", "Supplier", "Address",
+    "Sales Order", "Sales Invoice", "Delivery Note",
+    "Purchase Order", "Purchase Invoice", "Purchase Receipt",
+]
+
+permission_query_conditions = {dt: f"{_RP}.get_permission_query_conditions" for dt in _DOCTYPES}
+has_permission = {dt: f"{_RP}.has_permission" for dt in _DOCTYPES}
+
 doctype_js = {
-    "Stock Entry" : "public/stock_entry.js",
-    "Purchase Order":"public/purchase_order.js"
-    }
+    "Stock Entry": "public/stock_entry.js",
+    "Purchase Order": "public/purchase_order.js",
+}
 
 doc_events = {
     "Purchase Order": {
         "on_update": "mailit.config.stock_entry.on_workflow_state_change",
+        "validate": f"{_RP}.validate_party_role",
     },
     "Purchase Invoice": {
         "on_update": "mailit.config.stock_entry.on_workflow_state_change",
+        "validate": f"{_RP}.validate_party_role",
     },
     "Purchase Receipt": {
         "on_update": "mailit.config.stock_entry.on_workflow_state_change",
+        "validate": f"{_RP}.validate_party_role",
     },
     "Sales Order": {
         "on_update": "mailit.config.stock_entry.on_workflow_state_change",
+        "validate": f"{_RP}.validate_party_role",
     },
     "Sales Invoice": {
         "on_update": "mailit.config.stock_entry.on_workflow_state_change",
+        "validate": f"{_RP}.validate_party_role",
     },
     "Delivery Note": {
         "on_update": "mailit.config.stock_entry.on_workflow_state_change",
+        "validate": f"{_RP}.validate_party_role",
     },
     "Stock Entry": {
         "validate": [
             "mailit.config.api.stock_entry_validate",
-            "mailit.config.api.validate_material_issue"
+            "mailit.config.api.validate_material_issue",
         ],
         "on_update": "mailit.config.stock_entry.on_workflow_state_change",
-    }
+    },
+    "Address": {"validate": f"{_RP}.validate_party_role"},
+    "Item": {"before_validate": f"{_RP}.set_role_on_new"},
+    "Customer": {"before_validate": f"{_RP}.set_role_on_new"},
+    "Supplier": {"before_validate": f"{_RP}.set_role_on_new"},
 }
 
 scheduler_events = {
@@ -288,12 +308,4 @@ scheduler_events = {
             "mailit.config.stock_entry.send_approval_escalations"
         ]
     }
-}
-
-permission_query_conditions = {
-    "Purchase Order": "mailit.config.po_permissions.get_permission_query_conditions",
-}
-
-has_permission = {
-    "Purchase Order": "mailit.config.po_permissions.has_permission",
 }
